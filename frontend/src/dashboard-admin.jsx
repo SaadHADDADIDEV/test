@@ -1,12 +1,17 @@
 "use client"
+
 import { useState, useEffect } from "react"
 import { auth } from "./firebase"
 import { signOut } from "firebase/auth"
 import styles from "./dashboard-admin.module.css"
 import { Eye, Heart, MessageCircle, X } from "lucide-react"
 import logo from "../src/assets/madarij al-hikma logo_page-0001.jpg"
+import { useTranslation } from "react-i18next"
 
 function DashboardAdmin() {
+  const { t, i18n } = useTranslation()
+  const dateFormatOptions = { year: "numeric", month: "short", day: "numeric" }
+
   const [pendingUsers, setPendingUsers] = useState([])
   const [youtubeLink, setYoutubeLink] = useState("")
   const [videos, setVideos] = useState([])
@@ -17,24 +22,20 @@ function DashboardAdmin() {
   const [selectedVideo, setSelectedVideo] = useState(null)
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false)
 
-  // États pour l'upload de vidéo
   const [videoTitle, setVideoTitle] = useState("")
   const [videoDescription, setVideoDescription] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("")
   const [uploading, setUploading] = useState(false)
 
-  // États pour les catégories
   const [newCategoryName, setNewCategoryName] = useState("")
   const [newCategoryDescription, setNewCategoryDescription] = useState("")
   const [addingCategory, setAddingCategory] = useState(false)
 
-  // Nouveaux états pour les modales de likes et commentaires
   const [isLikesModalOpen, setIsLikesModalOpen] = useState(false)
   const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false)
   const [videoLikes, setVideoLikes] = useState([])
   const [videoComments, setVideoComments] = useState([])
 
-  // Récupérer l'ID de l'admin connecté
   const getCurrentAdminId = async () => {
     try {
       const user = auth.currentUser
@@ -54,7 +55,6 @@ function DashboardAdmin() {
     }
   }
 
-  // Charger les catégories
   const loadCategories = async () => {
     try {
       const response = await fetch("http://localhost/sheikh-site/backend/get-categories.php")
@@ -67,10 +67,9 @@ function DashboardAdmin() {
     }
   }
 
-  // Ajouter une nouvelle catégorie
   const addCategory = async () => {
     if (!newCategoryName.trim()) {
-      alert("يرجى إدخال اسم الفئة")
+      alert(t("dashboardAdmin.alerts.enterCategoryName"))
       return
     }
     setAddingCategory(true)
@@ -85,23 +84,22 @@ function DashboardAdmin() {
       })
       const data = await response.json()
       if (data.success) {
-        alert("تم إضافة الفئة بنجاح")
+        alert(t("dashboardAdmin.alerts.categorySuccess"))
         setNewCategoryName("")
         setNewCategoryDescription("")
         loadCategories()
       } else {
-        alert("خطأ: " + data.error)
+        alert(t("dashboardAdmin.alerts.error") + data.error)
       }
     } catch (error) {
       console.error("Erreur:", error)
-      alert("حدث خطأ أثناء إضافة الفئة")
+      alert(t("dashboardAdmin.alerts.categoryError"))
     }
     setAddingCategory(false)
   }
 
-  // Supprimer une catégorie
   const deleteCategory = async (categoryId) => {
-    if (confirm("هل أنت متأكد من حذف هذه الفئة؟")) {
+    if (confirm(t("dashboardAdmin.alerts.confirmDeleteCategory"))) {
       try {
         const response = await fetch("http://localhost/sheikh-site/backend/delete-category.php", {
           method: "POST",
@@ -110,19 +108,18 @@ function DashboardAdmin() {
         })
         const data = await response.json()
         if (data.success) {
-          alert("تم حذف الفئة بنجاح")
+          alert(t("dashboardAdmin.alerts.categoryDeleteSuccess"))
           loadCategories()
         } else {
-          alert("خطأ: " + data.error)
+          alert(t("dashboardAdmin.alerts.error") + data.error)
         }
       } catch (error) {
         console.error("Erreur:", error)
-        alert("حدث خطأ أثناء حذف الفئة")
+        alert(t("dashboardAdmin.alerts.categoryDeleteError"))
       }
     }
   }
 
-  // Charger les demandes en attente
   const loadPendingRequests = async () => {
     try {
       const response = await fetch("http://localhost/sheikh-site/backend/get-pending-users.php")
@@ -135,7 +132,6 @@ function DashboardAdmin() {
     }
   }
 
-  // Charger les vidéos
   const loadVideos = async () => {
     try {
       const response = await fetch("http://localhost/sheikh-site/backend/get-videos.php")
@@ -148,7 +144,6 @@ function DashboardAdmin() {
     }
   }
 
-  // Envoyer un email d'approbation
   const sendApprovalEmail = async (userEmail, username) => {
     try {
       const response = await fetch("http://localhost/sheikh-site/backend/send-approval-email.php", {
@@ -168,7 +163,6 @@ function DashboardAdmin() {
     }
   }
 
-  // Approuver un utilisateur
   const approveUser = async (userId) => {
     setLoading(true)
     try {
@@ -181,21 +175,20 @@ function DashboardAdmin() {
       const data = await response.json()
       if (data.success) {
         if (user) {
-          await sendApprovalEmail(user.email, user.username)
+          await sendApprovalEmail(user.email, user.firstname + " " + user.lastname || user.username)
         }
-        alert("تم قبول المستخدم بنجاح وإرسال بريد إلكتروني تأكيدي")
+        alert(t("dashboardAdmin.alerts.userApproved"))
         loadPendingRequests()
       } else {
-        alert("خطأ: " + data.error)
+        alert(t("dashboardAdmin.alerts.error") + data.error)
       }
     } catch (error) {
       console.error("Erreur:", error)
-      alert("حدث خطأ أثناء الموافقة")
+      alert(t("dashboardAdmin.alerts.approveError"))
     }
     setLoading(false)
   }
 
-  // Refuser un utilisateur
   const rejectUser = async (userId) => {
     setLoading(true)
     try {
@@ -206,33 +199,31 @@ function DashboardAdmin() {
       })
       const data = await response.json()
       if (data.success) {
-        alert("تم رفض المستخدم")
+        alert(t("dashboardAdmin.alerts.userRejected"))
         loadPendingRequests()
       } else {
-        alert("خطأ: " + data.error)
+        alert(t("dashboardAdmin.alerts.error") + data.error)
       }
     } catch (error) {
       console.error("Erreur:", error)
-      alert("حدث خطأ أثناء الرفض")
+      alert(t("dashboardAdmin.alerts.rejectError"))
     }
     setLoading(false)
   }
 
-  // Fonction pour extraire l'ID YouTube
   const extractYouTubeId = (url) => {
     const regExp = /(?:youtube\.com\/(?:[^/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
     const match = url.match(regExp)
     return match ? match[1] : null
   }
 
-  // Upload de vidéo
   const uploadVideo = async () => {
     if (!youtubeLink || !videoTitle || !selectedCategory) {
-      alert("يرجى إدخال رابط الفيديو والعنوان واختيار الفئة")
+      alert(t("dashboardAdmin.alerts.enterVideoInfo"))
       return
     }
     if (!adminUserId) {
-      alert("خطأ: لم يتم العثور على معرف المسؤول")
+      alert(t("dashboardAdmin.alerts.noAdminId"))
       return
     }
     setUploading(true)
@@ -250,25 +241,24 @@ function DashboardAdmin() {
       })
       const data = await response.json()
       if (data.success) {
-        alert("تم حفظ رابط الفيديو بنجاح")
+        alert(t("dashboardAdmin.alerts.videoSuccess"))
         setYoutubeLink("")
         setVideoTitle("")
         setVideoDescription("")
         setSelectedCategory("")
         loadVideos()
       } else {
-        alert("خطأ: " + data.error)
+        alert(t("dashboardAdmin.alerts.error") + data.error)
       }
     } catch (error) {
       console.error("Erreur upload:", error)
-      alert("حدث خطأ أثناء الحفظ")
+      alert(t("dashboardAdmin.alerts.videoError"))
     }
     setUploading(false)
   }
 
-  // Supprimer une vidéo
   const deleteVideo = async (videoId) => {
-    if (confirm("هل أنت متأكد من حذف هذا الفيديو؟")) {
+    if (confirm(t("dashboardAdmin.alerts.confirmDeleteVideo"))) {
       try {
         const response = await fetch("http://localhost/sheikh-site/backend/delete-video.php", {
           method: "POST",
@@ -277,31 +267,28 @@ function DashboardAdmin() {
         })
         const data = await response.json()
         if (data.success) {
-          alert("تم حذف الفيديو بنجاح")
+          alert(t("dashboardAdmin.alerts.videoDeleteSuccess"))
           loadVideos()
         } else {
-          alert("خطأ: " + data.error)
+          alert(t("dashboardAdmin.alerts.error") + data.error)
         }
       } catch (error) {
         console.error("Erreur:", error)
-        alert("حدث خطأ أثناء حذف الفيديو")
+        alert(t("dashboardAdmin.alerts.videoDeleteError"))
       }
     }
   }
 
-  // Ouvrir le lecteur vidéo
   const openVideoPlayer = (video) => {
     setSelectedVideo(video)
     setIsVideoModalOpen(true)
   }
 
-  // Fermer le lecteur vidéo
   const closeVideoPlayer = () => {
     setSelectedVideo(null)
     setIsVideoModalOpen(false)
   }
 
-  // Charger les likes pour une vidéo
   const fetchVideoLikes = async (videoId) => {
     try {
       const response = await fetch(`http://localhost/sheikh-site/backend/get-video-likes.php?video_id=${videoId}`)
@@ -312,15 +299,14 @@ function DashboardAdmin() {
         setIsLikesModalOpen(true)
       } else {
         console.error("Erreur lors du chargement des likes:", data.error)
-        alert("خطأ في تحميل الإعجابات: " + data.error)
+        alert(t("dashboardAdmin.modal.likesError") + data.error)
       }
     } catch (error) {
       console.error("Erreur réseau lors du chargement des likes:", error)
-      alert("حدث خطأ في الشبكة أثناء تحميل الإعجابات")
+      alert(t("dashboardAdmin.modal.networkErrorLikes"))
     }
   }
 
-  // Charger les commentaires pour une vidéo
   const fetchVideoComments = async (videoId) => {
     try {
       const response = await fetch(`http://localhost/sheikh-site/backend/get-comments.php?video_id=${videoId}`)
@@ -331,15 +317,14 @@ function DashboardAdmin() {
         setIsCommentsModalOpen(true)
       } else {
         console.error("Erreur lors du chargement des commentaires:", data.error)
-        alert("خطأ في تحميل التعليقات: " + data.error)
+        alert(t("dashboardAdmin.modal.commentsError") + data.error)
       }
     } catch (error) {
       console.error("Erreur réseau lors du chargement des commentaires:", error)
-      alert("حدث خطأ في الشبكة أثناء تحميل التعليقات")
+      alert(t("dashboardAdmin.modal.networkErrorComments"))
     }
   }
 
-  // Déconnexion
   const handleLogout = async () => {
     try {
       await signOut(auth)
@@ -349,7 +334,6 @@ function DashboardAdmin() {
     }
   }
 
-  // Charger les données au montage du composant
   useEffect(() => {
     getCurrentAdminId()
     loadPendingRequests()
@@ -358,7 +342,7 @@ function DashboardAdmin() {
   }, [])
 
   return (
-    <div className={styles.dashboardAdmin}>
+    <div className={styles.dashboardAdmin} dir={i18n.language === "ar" ? "rtl" : "ltr"}>
       <header className={styles.adminHeader}>
         <div className={styles.headerContent}>
           <div className={styles.logoContainer}>
@@ -368,46 +352,50 @@ function DashboardAdmin() {
               className={styles.logo}
             />
           </div>
-          <h1>🕌 لوحة تحكم الشيخ</h1>
+          <h1>🕌 {t("dashboardAdmin.title")}</h1>
         </div>
         <button onClick={handleLogout} className={styles.logoutBtn}>
-          تسجيل الخروج
+          {t("dashboardAdmin.logout")}
         </button>
       </header>
 
       <nav className={styles.adminNav}>
         <button className={activeTab === "requests" ? "active" : ""} onClick={() => setActiveTab("requests")}>
-          📋 طلبات التسجيل ({pendingUsers.length})
+          📋 {t("dashboardAdmin.tabRequests")} ({pendingUsers.length})
         </button>
         <button className={activeTab === "categories" ? "active" : ""} onClick={() => setActiveTab("categories")}>
-          📁 إدارة الفئات ({categories.length})
+          📁 {t("dashboardAdmin.tabCategories")} ({categories.length})
         </button>
         <button className={activeTab === "videos" ? "active" : ""} onClick={() => setActiveTab("videos")}>
-          🎥 إدارة الفيديوهات ({videos.length})
+          🎥 {t("dashboardAdmin.tabVideos")} ({videos.length})
         </button>
       </nav>
 
       <main className={styles.adminContent}>
         {activeTab === "requests" && (
           <div>
-            <h2>طلبات التسجيل المعلقة</h2>
+            <h2>{t("dashboardAdmin.requests.pendingTitle")}</h2>
             {pendingUsers.length === 0 ? (
-              <p className={styles.noRequests}>لا توجد طلبات معلقة حالياً</p>
+              <p className={styles.noRequests}>{t("dashboardAdmin.requests.noRequests")}</p>
             ) : (
               <div className={styles.requestsGrid}>
                 {pendingUsers.map((user) => (
                   <div key={user.id} className={styles.requestCard}>
                     <div className={styles.userInfo}>
-                      <h3>{user.username}</h3>
+                      <h3>
+                        👤 {user.firstname} {user.lastname} {user.username && `(${user.username})`}
+                      </h3>
                       <p>📧 {user.email}</p>
-                      <p>📅 {new Date(user.created_at).toLocaleDateString("ar-EG")}</p>
+                      {user.phone_number && <p>📞 {user.phone_number}</p>}
+                      {user.city && <p>📍 {user.city}</p>}
+                      <p>📅 {new Date(user.created_at).toLocaleDateString(i18n.language, dateFormatOptions)}</p>
                     </div>
                     <div className={styles.actionButtons}>
                       <button onClick={() => approveUser(user.id)} disabled={loading} className={styles.approveBtn}>
-                        ✅ قبول
+                        ✅ {t("dashboardAdmin.requests.approve")}
                       </button>
                       <button onClick={() => rejectUser(user.id)} disabled={loading} className={styles.rejectBtn}>
-                        ❌ رفض
+                        ❌ {t("dashboardAdmin.requests.reject")}
                       </button>
                     </div>
                   </div>
@@ -420,24 +408,24 @@ function DashboardAdmin() {
         {activeTab === "categories" && (
           <div>
             <div>
-              <h2>إضافة فئة جديدة</h2>
+              <h2>{t("dashboardAdmin.categories.addTitle")}</h2>
               <div className={styles.categoryForm}>
                 <div className={styles.formGroup}>
-                  <label>اسم الفئة:</label>
+                  <label>{t("dashboardAdmin.categories.nameLabel")}</label>
                   <input
                     type="text"
                     value={newCategoryName}
                     onChange={(e) => setNewCategoryName(e.target.value)}
-                    placeholder="أدخل اسم الفئة"
+                    placeholder={t("dashboardAdmin.categories.namePlaceholder")}
                     disabled={addingCategory}
                   />
                 </div>
                 <div className={styles.formGroup}>
-                  <label>وصف الفئة:</label>
+                  <label>{t("dashboardAdmin.categories.descLabel")}</label>
                   <textarea
                     value={newCategoryDescription}
                     onChange={(e) => setNewCategoryDescription(e.target.value)}
-                    placeholder="أدخل وصف الفئة (اختياري)"
+                    placeholder={t("dashboardAdmin.categories.descPlaceholder")}
                     disabled={addingCategory}
                     rows="3"
                   />
@@ -447,15 +435,17 @@ function DashboardAdmin() {
                   disabled={addingCategory || !newCategoryName.trim()}
                   className={styles.addCategoryBtn}
                 >
-                  {addingCategory ? "جاري الإضافة..." : "➕ إضافة الفئة"}
+                  {addingCategory
+                    ? t("dashboardAdmin.categories.adding")
+                    : "➕ " + t("dashboardAdmin.categories.addBtn")}
                 </button>
               </div>
             </div>
 
             <div>
-              <h2>الفئات الحالية</h2>
+              <h2>{t("dashboardAdmin.categories.currentTitle")}</h2>
               {categories.length === 0 ? (
-                <p className={styles.noCategories}>لا توجد فئات حالياً</p>
+                <p className={styles.noCategories}>{t("dashboardAdmin.categories.noCategories")}</p>
               ) : (
                 <div className={styles.categoriesGrid}>
                   {categories.map((category) => (
@@ -463,11 +453,13 @@ function DashboardAdmin() {
                       <div className={styles.categoryInfo}>
                         <h3>{category.name}</h3>
                         <p>{category.description}</p>
-                        <small>📅 {new Date(category.created_at).toLocaleDateString("ar-EG")}</small>
+                        <small>
+                          📅 {new Date(category.created_at).toLocaleDateString(i18n.language, dateFormatOptions)}
+                        </small>
                       </div>
                       <div className={styles.categoryActions}>
                         <button onClick={() => deleteCategory(category.id)} className={styles.deleteBtn}>
-                          🗑️ حذف
+                          🗑️ {t("dashboardAdmin.delete")}
                         </button>
                       </div>
                     </div>
@@ -481,36 +473,36 @@ function DashboardAdmin() {
         {activeTab === "videos" && (
           <div>
             <div>
-              <h2>إضافة فيديو </h2>
+              <h2>{t("dashboardAdmin.videos.uploadTitle")}</h2>
               <div className={styles.uploadForm}>
                 <div className={styles.formGroup}>
-                  <label>رابط فيديو اليوتيوب:</label>
+                  <label>{t("dashboardAdmin.videos.linkLabel")}</label>
                   <input
                     type="url"
                     value={youtubeLink}
                     onChange={(e) => setYoutubeLink(e.target.value)}
-                    placeholder="مثال: https://www.youtube.com/watch?v=xxxx"
+                    placeholder={t("dashboardAdmin.videos.linkPlaceholder")}
                     disabled={uploading}
                   />
                 </div>
                 <div className={styles.formGroup}>
-                  <label>عنوان الفيديو:</label>
+                  <label>{t("dashboardAdmin.videos.titleLabel")}</label>
                   <input
                     type="text"
                     value={videoTitle}
                     onChange={(e) => setVideoTitle(e.target.value)}
-                    placeholder="أدخل عنوان الفيديو"
+                    placeholder={t("dashboardAdmin.videos.titlePlaceholder")}
                     disabled={uploading}
                   />
                 </div>
                 <div className={styles.formGroup}>
-                  <label>اختر الفئة:</label>
+                  <label>{t("dashboardAdmin.videos.categoryLabel")}</label>
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     disabled={uploading}
                   >
-                    <option value="">اختر الفئة</option>
+                    <option value="">{t("dashboardAdmin.videos.selectCategory")}</option>
                     {categories.map((category) => (
                       <option key={category.id} value={category.id}>
                         {category.name}
@@ -519,11 +511,11 @@ function DashboardAdmin() {
                   </select>
                 </div>
                 <div className={styles.formGroup}>
-                  <label>وصف الفيديو:</label>
+                  <label>{t("dashboardAdmin.videos.descLabel")}</label>
                   <textarea
                     value={videoDescription}
                     onChange={(e) => setVideoDescription(e.target.value)}
-                    placeholder="أدخل وصف الفيديو (اختياري)"
+                    placeholder={t("dashboardAdmin.videos.descPlaceholder")}
                     disabled={uploading}
                     rows="3"
                   />
@@ -533,16 +525,15 @@ function DashboardAdmin() {
                   disabled={uploading || !youtubeLink || !videoTitle || !selectedCategory}
                   className={styles.uploadBtn}
                 >
-                  {uploading ? "جاري الحفظ..." : "📤 حفظ  الفيديو"}
+                  {uploading ? t("dashboardAdmin.videos.saving") : "📤 " + t("dashboardAdmin.videos.saveBtn")}
                 </button>
               </div>
             </div>
 
-            {/* Liste des vidéos */}
             <div>
-              <h2>الفيديوهات المرفوعة</h2>
+              <h2>{t("dashboardAdmin.videos.currentTitle")}</h2>
               {videos.length === 0 ? (
-                <p className={styles.noVideos}>لا توجد فيديوهات مرفوعة حالياً</p>
+                <p className={styles.noVideos}>{t("dashboardAdmin.videos.noVideos")}</p>
               ) : (
                 <div className={styles.videosGrid}>
                   {videos.map((video) => (
@@ -559,9 +550,10 @@ function DashboardAdmin() {
                         <h3>{video.title}</h3>
                         <p>{video.description}</p>
                         <p>📁 {video.category_name}</p>
-                        <small>📅 {new Date(video.created_at).toLocaleDateString("ar-EG")}</small>
+                        <small>
+                          📅 {new Date(video.created_at).toLocaleDateString(i18n.language, dateFormatOptions)}
+                        </small>
 
-                        {/* Nouveaux compteurs */}
                         <div className={styles.videoStats}>
                           <div className={styles.statItem}>
                             <Eye className="w-4 h-4" />
@@ -579,16 +571,16 @@ function DashboardAdmin() {
                       </div>
                       <div className={styles.videoActions}>
                         <button onClick={() => openVideoPlayer(video)} className={styles.watchBtn}>
-                          👁️ مشاهدة
+                          👁️ {t("dashboardAdmin.videos.watch")}
                         </button>
                         <button onClick={() => fetchVideoLikes(video.id)} className={styles.actionBtn}>
-                          ❤️ الإعجابات
+                          ❤️ {t("dashboardAdmin.videos.likes")}
                         </button>
                         <button onClick={() => fetchVideoComments(video.id)} className={styles.actionBtn}>
-                          💬 التعليقات
+                          💬 {t("dashboardAdmin.videos.comments")}
                         </button>
                         <button onClick={() => deleteVideo(video.id)} className={styles.deleteBtn}>
-                          🗑️ حذف
+                          🗑️ {t("dashboardAdmin.delete")}
                         </button>
                       </div>
                     </div>
@@ -599,7 +591,6 @@ function DashboardAdmin() {
           </div>
         )}
 
-        {/* Modal pour le lecteur vidéo */}
         {isVideoModalOpen && selectedVideo && (
           <div className={styles.videoModal} onClick={closeVideoPlayer}>
             <div className={styles.videoModalContent} onClick={(e) => e.stopPropagation()}>
@@ -623,39 +614,41 @@ function DashboardAdmin() {
                   ></iframe>
                 ) : (
                   <div style={{ padding: "20px", textAlign: "center" }}>
-                    <p>لا يمكن تشغيل هذا الفيديو</p>
-                    <p>رابط الفيديو: {selectedVideo.video_path}</p>
+                    <p>{t("dashboardAdmin.modal.cannotPlay")}</p>
+                    <p>
+                      {t("dashboardAdmin.modal.videoLink")}: {selectedVideo.video_path}
+                    </p>
                   </div>
                 )}
               </div>
               <div className={styles.videoDetails}>
                 <p>
-                  <strong>الوصف:</strong> {selectedVideo.description}
+                  <strong>{t("dashboardAdmin.modal.description")}:</strong> {selectedVideo.description}
                 </p>
                 <p>
-                  <strong>الفئة:</strong> {selectedVideo.category_name}
+                  <strong>{t("dashboardAdmin.modal.category")}:</strong> {selectedVideo.category_name}
                 </p>
                 <p>
-                  <strong>تاريخ الرفع:</strong> {new Date(selectedVideo.created_at).toLocaleDateString("ar-EG")}
+                  <strong>{t("dashboardAdmin.modal.uploadDate")}:</strong>{" "}
+                  {new Date(selectedVideo.created_at).toLocaleDateString(i18n.language, dateFormatOptions)}
                 </p>
               </div>
             </div>
           </div>
         )}
 
-        {/* Modal pour les Likes */}
         {isLikesModalOpen && selectedVideo && (
           <div className={styles.modalOverlay} onClick={() => setIsLikesModalOpen(false)}>
             <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
               <div className={styles.modalHeader}>
-                <h3>الإعجابات على "{selectedVideo.title}"</h3>
+                <h3>{t("dashboardAdmin.modal.likesTitle", { title: selectedVideo.title })}</h3>
                 <button className={styles.closeBtn} onClick={() => setIsLikesModalOpen(false)}>
                   <X />
                 </button>
               </div>
               <div className={styles.modalBody}>
                 {videoLikes.length === 0 ? (
-                  <p>لا توجد إعجابات بعد.</p>
+                  <p>{t("dashboardAdmin.modal.noLikes")}</p>
                 ) : (
                   <ul>
                     {videoLikes.map((like) => (
@@ -670,26 +663,27 @@ function DashboardAdmin() {
           </div>
         )}
 
-        {/* Modal pour les Commentaires */}
         {isCommentsModalOpen && selectedVideo && (
           <div className={styles.modalOverlay} onClick={() => setIsCommentsModalOpen(false)}>
             <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
               <div className={styles.modalHeader}>
-                <h3>التعليقات على "{selectedVideo.title}"</h3>
+                <h3>{t("dashboardAdmin.modal.commentsTitle", { title: selectedVideo.title })}</h3>
                 <button className={styles.closeBtn} onClick={() => setIsCommentsModalOpen(false)}>
                   <X />
                 </button>
               </div>
               <div className={styles.modalBody}>
                 {videoComments.length === 0 ? (
-                  <p>لا توجد تعليقات بعد.</p>
+                  <p>{t("dashboardAdmin.modal.noComments")}</p>
                 ) : (
                   <ul>
                     {videoComments.map((comment) => (
                       <li key={comment.id} className={styles.modalListItem}>
                         <strong>{comment.username}:</strong> {comment.comment}
                         <br />
-                        <small>{new Date(comment.created_at).toLocaleDateString("ar-EG")}</small>
+                        <small>
+                          {new Date(comment.created_at).toLocaleDateString(i18n.language, dateFormatOptions)}
+                        </small>
                       </li>
                     ))}
                   </ul>

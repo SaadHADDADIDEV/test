@@ -678,7 +678,68 @@
   font-weight: 500;
   margin-bottom: 15px;
 }
+/* -------------------------------------------------------------------------- */
+/* STYLES DU SWITCHER DE LANGUE AVEC UN SEUL BOUTON (VOTRE STRUCTURE JSX) */
+/* -------------------------------------------------------------------------- */
 
+/* Conteneur pour le positionnement */
+.languageSwitcher {
+    display: flex;
+    justify-content: flex-end; /* Aligner le bouton à droite dans le conteneur */
+    padding: 15px 20px 0 0; /* Espace en haut et à droite du conteneur */
+}
+
+/* Le bouton de commutation lui-même */
+.langBtn {
+    /* Style général */
+    border: 2px solid var(--primary-color, #008080); /* Bordure colorée */
+    border-radius: 8px; /* Coins arrondis */
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    min-width: 100px; /* Largeur minimale pour contenir le texte "Français" */
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Style par défaut (langue qui sera activée) - ARABE ou FRANÇAIS */
+/* Le bouton affiche la langue CIBLE après le clic */
+/* Utilisons une couleur neutre par défaut pour le texte affiché */
+.langBtn {
+    background-color: #f8f9fa; /* Fond clair */
+    color: var(--primary-color, #008080); /* Couleur du texte (Bleu/Vert) */
+}
+
+.langBtn:hover {
+    background-color: #e9ecef; /* Légèrement plus foncé au survol */
+    transform: translateY(-1px); /* Effet léger de survol */
+}
+
+
+/* -------------------------------------------------------------------------- */
+/* AJUSTEMENT POUR LA LANGUE ARABE (le texte devient plus petit, il faut adapter le style) */
+/* -------------------------------------------------------------------------- */
+
+/* Si la langue actuelle est l'Arabe (RTL), le bouton affiche " Français" */
+/* Le style ci-dessus s'applique bien car le texte est en LTR (Français) */
+
+/* Si la langue actuelle est le Français (LTR), le bouton affiche "العربية" */
+/* Pour s'assurer que la typographie RTL est correcte dans le bouton */
+[dir="ltr"] .langBtn {
+    /* Si le bouton est dans un environnement LTR, il affiche "العربية". */
+    /* On peut le mettre en évidence avec la couleur principale pour le différencier */
+    background-color: var(--primary-color, #008080);
+    color: #ffffff;
+}
+
+[dir="ltr"] .langBtn:hover {
+    background-color: #006363; /* Assombrir la couleur principale */
+}
+
+/* Si vous voulez que la langue inactive soit toujours en évidence, inversez les styles ci-dessus */
+/* Laissez le style par défaut (couleur principale/fond blanc) et utilisez le sélecteur d'attribut [dir] pour l'autre état */
 .loginPendingSectionP:last-of-type {
   font-size: 14px;
   color: #d4a373;

@@ -14,10 +14,10 @@ use PHPMailer\PHPMailer\Exception;
 // Configuration de votre email
 $SMTP_HOST = 'smtp.gmail.com'; // Remplacez par votre serveur SMTP
 $SMTP_PORT = 587;
-$SMTP_USERNAME = 'academieirtiqae@gmail.com'; // Votre email
-$SMTP_PASSWORD = 'dxhz mqjd zhgh mtqm'; // Mot de passe d'application Gmail
-$FROM_EMAIL = 'academieirtiqae@gmail.com';
-$FROM_NAME = 'أكاديمية الإرتقاء ';
+$SMTP_USERNAME = 'maahadmadarijalhikma@gmail.com'; // Votre email
+$SMTP_PASSWORD = 'htwn jxdh rldc nbns'; // Mot de passe d'application Gmail
+$FROM_EMAIL = 'maahadmadarijalhikma@gmail.com';
+$FROM_NAME = 'معهد مدارج الحكمة';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $input = json_decode(file_get_contents('php://input'), true);
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $mail->Body = '
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; direction: rtl;">
             <div style="background-color: #f8f9fa; padding: 30px; border-radius: 10px; text-align: center;">
-                <h1 style="color: #28a745; margin-bottom: 20px;">🕌 مرحباً بك في موقع الشيخ</h1>
+                <h1 style="color: #28a745; margin-bottom: 20px;">🕌 مرحباً بك في معهد مدارج الحكمة</h1>
                 
                 <h2 style="color: #333; margin-bottom: 20px;">عزيزي/عزيزتي ' . htmlspecialchars($username) . '</h2>
                 
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>';
         
-        $mail->AltBody = 'مرحباً ' . $username . '، تم قبول طلب تسجيلك في موقع الشيخ بنجاح! يمكنك الآن تسجيل الدخول والاستفادة من المحتوى المتاح.';
+        $mail->AltBody = 'مرحباً ' . $username . '، تم قبول طلب تسجيلك في معهد مدارج الحكمة بنجاح! يمكنك الآن تسجيل الدخول والاستفادة من المحتوى المتاح.';
         
         $mail->send();
         
